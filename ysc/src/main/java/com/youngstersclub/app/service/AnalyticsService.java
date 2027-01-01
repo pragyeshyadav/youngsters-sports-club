@@ -89,11 +89,12 @@ public class AnalyticsService {
         Map<Integer, TodayEarningsDuePlayerDto> activityDuePlayers = gameActivityService.getUnpaidDuePlayersByDate(
                 selectedDate,
                 context.branch().getId());
-        List<SettledPaymentDto> settledPayments = paymentRepository
+        List<PaymentRepository.SettledPaymentProjection> settledPaymentRows = paymentRepository
                 .findSettledPaymentsByBranchAndReferenceDateBetween(
                         context.branch().getId(),
                         selectedDate,
-                        selectedDate)
+                        selectedDate);
+        List<SettledPaymentDto> settledPayments = settledPaymentRows
                 .stream()
                 .map(payment -> new SettledPaymentDto(
                         payment.getUserName(),
@@ -128,8 +129,20 @@ public class AnalyticsService {
         return new TodayEarningsResponseDto(
                 baseEarnings.add(activityEarnings),
                 baseDue.add(activityDue),
+                calculateTotalDiscount(settledPaymentRows),
                 duePlayersByUser.values().stream().toList(),
                 settledPayments);
+    }
+
+    protected BigDecimal calculateTotalDiscount(List<PaymentRepository.SettledPaymentProjection> payments) {
+        if (payments == null || payments.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        return payments.stream()
+                .map(PaymentRepository.SettledPaymentProjection::getDiscount)
+                .filter(discount -> discount != null)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private AnalyticsBranchContext resolveAnalyticsContext(String actorEmail) {

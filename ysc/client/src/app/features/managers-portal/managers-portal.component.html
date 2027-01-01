@@ -46,6 +46,11 @@
                   <span class="metric-label">Total Payment Due Today</span>
                   <strong class="metric-value text-red">₹{{ todayEarnings.totalDue ?? 0 }}</strong>
                 </div>
+
+                <div class="earnings-metric earnings-discount-card">
+                  <span class="metric-label">Total Discount Today</span>
+                  <strong class="metric-value text-blue">₹{{ todayEarnings.totalDiscount ?? 0 }}</strong>
+                </div>
               </div>
 
               <div class="due-breakdown-card">

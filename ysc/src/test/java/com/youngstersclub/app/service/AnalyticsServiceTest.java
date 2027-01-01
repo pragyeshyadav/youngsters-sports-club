@@ -129,6 +129,7 @@ class AnalyticsServiceTest {
         TodayEarningsResponseDto response = analyticsService.getEarningsForDate(selectedDate, "manager@test.com");
 
         assertEquals(1, response.getSettledPayments().size());
+        assertEquals(new BigDecimal("50"), response.getTotalDiscount());
         assertEquals("Pragyesh", response.getSettledPayments().get(0).getUserName());
         assertEquals("CASH", response.getSettledPayments().get(0).getPaymentMethod());
         verify(frameRepository).findEarningsAnalyticsByBranchAndDateRange(branch.getId(), selectedDate.atStartOfDay(), selectedDate.plusDays(1).atStartOfDay());
@@ -179,6 +180,35 @@ class AnalyticsServiceTest {
         assertEquals(new BigDecimal("125"), duePlayersByUser.get(1).getDue());
         assertEquals("Prince", duePlayersByUser.get(2).getName());
         assertEquals(new BigDecimal("50"), duePlayersByUser.get(2).getDue());
+    }
+
+    @Test
+    void calculateTotalDiscountTreatsMissingDiscountsAsZero() {
+        PaymentRepository.SettledPaymentProjection withDiscount = newProjection(BigDecimal.valueOf(25));
+        PaymentRepository.SettledPaymentProjection withoutDiscount = newProjection(null);
+
+        assertEquals(new BigDecimal("25"), analyticsService.calculateTotalDiscount(
+                List.of(withDiscount, withoutDiscount)));
+        assertEquals(BigDecimal.ZERO, analyticsService.calculateTotalDiscount(List.of()));
+    }
+
+    private PaymentRepository.SettledPaymentProjection newProjection(BigDecimal discount) {
+        return new PaymentRepository.SettledPaymentProjection() {
+            @Override
+            public String getUserName() { return "Customer"; }
+
+            @Override
+            public BigDecimal getPaidAmount() { return BigDecimal.ZERO; }
+
+            @Override
+            public BigDecimal getDiscount() { return discount; }
+
+            @Override
+            public LocalDateTime getDate() { return LocalDateTime.now(); }
+
+            @Override
+            public String getPaymentMethod() { return "CASH"; }
+        };
     }
 
     private void mockAuthorizedContext() {

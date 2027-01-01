@@ -371,6 +371,8 @@ public class KidsPlayService {
             return BigDecimal.ZERO;
         }
 
+        LocalDate paymentReferenceDate = TimeUtil.nowIST().toLocalDate();
+
         BigDecimal remainingCash = amount;
         BigDecimal remainingDiscount = discount;
         BigDecimal remainingSettlement = amount.add(discount);
@@ -399,6 +401,7 @@ public class KidsPlayService {
             payment.setStatus(PaymentStatus.PAID);
             payment.setPaymentMethod(paymentMethod);
             payment.setPaymentTime(TimeUtil.nowIST());
+            payment.setReferenceDate(paymentReferenceDate);
             payment.setBranch(session.getBranch());
             paymentRepository.save(payment);
 
@@ -456,6 +459,8 @@ public class KidsPlayService {
             return BigDecimal.ZERO;
         }
 
+        LocalDate paymentReferenceDate = selectedDate;
+
         BigDecimal remainingCash = amount;
         BigDecimal remainingDiscount = discount;
         BigDecimal remainingSettlement = amount.add(discount);
@@ -485,6 +490,7 @@ public class KidsPlayService {
             payment.setStatus(PaymentStatus.PAID);
             payment.setPaymentMethod(paymentMethod);
             payment.setPaymentTime(TimeUtil.nowIST());
+            payment.setReferenceDate(paymentReferenceDate);
             payment.setBranch(session.getBranch());
             paymentRepository.save(payment);
 
