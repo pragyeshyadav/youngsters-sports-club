@@ -73,6 +73,7 @@ interface PendingDueBreakdown {
 interface TodayEarnings {
   totalEarnings: number | string | null;
   totalDue: number | string | null;
+  totalDiscount: number | string | null;
   duePlayers: DuePlayer[];
   settledPayments: SettledPayment[];
 }
@@ -246,6 +247,7 @@ private readonly http = inject(HttpClient);
   todayEarnings: TodayEarnings = {
     totalEarnings: 0,
     totalDue: 0,
+    totalDiscount: 0,
     duePlayers: [],
     settledPayments: [],
   };
@@ -412,6 +414,7 @@ private readonly http = inject(HttpClient);
         this.todayEarnings = {
           totalEarnings: earnings?.totalEarnings ?? 0,
           totalDue: earnings?.totalDue ?? 0,
+          totalDiscount: earnings?.totalDiscount ?? 0,
           duePlayers: earnings?.duePlayers ?? [],
           settledPayments: earnings?.settledPayments ?? [],
         };
@@ -426,6 +429,7 @@ private readonly http = inject(HttpClient);
         this.todayEarnings = {
           totalEarnings: 0,
           totalDue: 0,
+          totalDiscount: 0,
           duePlayers: [],
           settledPayments: [],
         };
@@ -453,6 +457,7 @@ private readonly http = inject(HttpClient);
         this.todayEarnings = {
           totalEarnings: earnings?.totalEarnings ?? 0,
           totalDue: earnings?.totalDue ?? 0,
+          totalDiscount: earnings?.totalDiscount ?? 0,
           duePlayers: earnings?.duePlayers ?? [],
           settledPayments: earnings?.settledPayments ?? [],
         };
@@ -467,6 +472,7 @@ private readonly http = inject(HttpClient);
         this.todayEarnings = {
           totalEarnings: 0,
           totalDue: 0,
+          totalDiscount: 0,
           duePlayers: [],
           settledPayments: [],
         };
@@ -1477,6 +1483,7 @@ private readonly http = inject(HttpClient);
     this.todayEarnings = {
       totalEarnings: 0,
       totalDue: 0,
+      totalDiscount: 0,
       duePlayers: [],
       settledPayments: [],
     };
