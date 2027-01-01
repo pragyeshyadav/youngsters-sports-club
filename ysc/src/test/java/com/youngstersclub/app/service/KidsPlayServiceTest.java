@@ -29,6 +29,7 @@ import com.youngstersclub.app.repository.SnookerTableRepository;
 import com.youngstersclub.app.repository.UserBranchAccessRepository;
 import com.youngstersclub.app.repository.UserRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -236,6 +237,32 @@ class KidsPlayServiceTest {
                 () -> kidsPlayService.startSession(request, "manager@test.com"));
 
         assertEquals("Parent does not belong to the current organization", exception.getMessage());
+    }
+
+    @Test
+    void settleKidsSessionsByDatePersistsPaymentReferenceDate() {
+        LocalDate selectedDate = LocalDate.of(2026, 12, 29);
+        KidsPlaySession session = new KidsPlaySession();
+        session.setParentUser(parent);
+        session.setBranch(branch);
+        session.setTotalAmount(BigDecimal.valueOf(100));
+        session.setPaymentStatus("UNPAID");
+        session.setStartTime(selectedDate.atStartOfDay());
+        when(kidsPlaySessionRepository.findUnpaidByParentUserIdAndBranchIdOrderByStartTime(
+                parent.getId(), branch.getId()))
+                .thenReturn(List.of(session));
+        when(paymentRepository.save(any(com.youngstersclub.app.entity.Payment.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(kidsPlaySessionRepository.save(any(KidsPlaySession.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        kidsPlayService.settleKidsSessionsByDate(
+                parent.getId(), branch, selectedDate, BigDecimal.valueOf(100), BigDecimal.ZERO,
+                parent, com.youngstersclub.app.enums.PaymentMethod.CASH);
+
+        ArgumentCaptor<com.youngstersclub.app.entity.Payment> paymentCaptor =
+                ArgumentCaptor.forClass(com.youngstersclub.app.entity.Payment.class);
+        verify(paymentRepository).save(paymentCaptor.capture());
+        assertEquals(selectedDate, paymentCaptor.getValue().getReferenceDate());
     }
 
     private void mockAuthorizedContext() {

@@ -28,6 +28,7 @@ import com.youngstersclub.app.repository.PaymentRepository;
 import com.youngstersclub.app.repository.UserBranchAccessRepository;
 import com.youngstersclub.app.repository.UserRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -218,6 +219,33 @@ class GameActivityServiceTest {
                 2L);
 
         assertEquals(0, BigDecimal.valueOf(120).compareTo(result));
+    }
+
+    @Test
+    void settleActivityOrdersByDatePersistsPaymentReferenceDate() {
+        LocalDate selectedDate = LocalDate.of(2026, 12, 29);
+        GameActivityOrder order = new GameActivityOrder();
+        order.setParentUser(parent);
+        order.setBranch(branch);
+        order.setTotalAmount(BigDecimal.valueOf(100));
+        order.setIsPaid(false);
+        order.setCreatedAt(selectedDate.atStartOfDay());
+        when(gameActivityOrderRepository.findUnpaidByParentUserIdAndBranchIdOrderByCreatedAt(
+                parent.getId(), branch.getId()))
+                .thenReturn(List.of(order));
+        when(paymentRepository.save(any(com.youngstersclub.app.entity.Payment.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(gameActivityOrderRepository.save(any(GameActivityOrder.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        gameActivityService.settleActivityOrdersByDate(
+                parent.getId(), branch, selectedDate, BigDecimal.valueOf(100), BigDecimal.ZERO,
+                parent, com.youngstersclub.app.enums.PaymentMethod.CASH);
+
+        ArgumentCaptor<com.youngstersclub.app.entity.Payment> paymentCaptor =
+                ArgumentCaptor.forClass(com.youngstersclub.app.entity.Payment.class);
+        verify(paymentRepository).save(paymentCaptor.capture());
+        assertEquals(selectedDate, paymentCaptor.getValue().getReferenceDate());
     }
 
     private void mockAuthorizedContext() {

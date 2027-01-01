@@ -305,6 +305,10 @@ public class GameActivityService {
             return BigDecimal.ZERO;
         }
 
+        LocalDate paymentReferenceDate = selectedDate == null
+                ? TimeUtil.nowIST().toLocalDate()
+                : selectedDate;
+
         List<GameActivityOrder> orders = selectedDate == null
                 ? (branch == null ? getUnpaidOrders(parentUserId) : getUnpaidOrders(parentUserId, branch.getId()))
                 : (branch == null
@@ -337,6 +341,7 @@ public class GameActivityService {
             payment.setStatus(PaymentStatus.PAID);
             payment.setPaymentMethod(paymentMethod);
             payment.setPaymentTime(TimeUtil.nowIST());
+            payment.setReferenceDate(paymentReferenceDate);
             payment.setBranch(order.getBranch());
             paymentRepository.save(payment);
 
